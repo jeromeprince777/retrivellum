@@ -73,7 +73,20 @@ from retrivellum.schemas import export_all_json_schemas
 export_all_json_schemas(Path("schemas/"))
 ```
 
-## 3. Optional Reference Stack (`retrivellum[rag,eval]`)
+## 3. LangChain Retriever Trace Export
+
+LangChain `Document` objects expose `page_content` and `metadata` (`source`, `start_index` when text splitters run with `add_start_index=True`). You can map retrieved documents directly into `RetrievedCandidate` and JSONL traces without installing `langchain` inside Retrivellum:
+
+- Complete runnable script: [langchain_trace_export.py](../examples/integrations/langchain_trace_export.py)
+
+```bash
+uv run python examples/integrations/langchain_trace_export.py --output candidate.jsonl
+retrivellum import candidate.jsonl --output candidate.json
+```
+
+When `start_index` (or `start_offset`) and `source` (or `document_id`) are recorded on each `Document.metadata`, Retrivellum preserves exact half-open `[start_offset, end_offset)` spans across chunker rewrites.
+
+## 4. Optional Reference Stack (`retrivellum[rag,eval]`)
 
 Install optional adapters only when needed:
 
