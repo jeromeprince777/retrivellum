@@ -55,6 +55,56 @@ recorder.record_query(
 recorder.save(Path("candidate.json"))
 ```
 
+
+### LlamaIndex: Preserve source offsets
+
+Given a ranked list `nodes_with_scores` of LlamaIndex `NodeWithScore` results
+wrapping `TextNode` objects, use each node ID as the chunk ID and its
+`ref_doc_id` as the source document ID.
+Keep the original character offsets rather than trying to reconstruct them
+from the chunk text.
+
+```python
+from pathlib import Path
+
+from retrivellum.adapters import TraceRecorder
+
+recorder = TraceRecorder(run_id="llamaindex-retrieval")
+candidates = []
+for rank, result in enumerate(nodes_with_scores, start=1):
+    node = result.node
+    document_id = node.ref_doc_id
+    if not document_id:
+        raise ValueError(f"Node {node.node_id} is missing its source document ID")
+    start, end = node.start_char_idx, node.end_char_idx
+    if start is None or end is None:
+        start = end = None
+    candidates.append(
+        TraceRecorder.make_candidate(
+            chunk_id=node.node_id,
+            document_id=document_id,
+            start_offset=start,
+            end_offset=end,
+            text=node.text,
+            retrieval_rank=rank,
+            retrieval_score=result.score,
+        )
+    )
+
+recorder.record_query(query_id="q1", retrieved=candidates)
+Path("llamaindex-trace.jsonl").write_text(
+    recorder.build().model_dump_json() + "\n", encoding="utf-8"
+)
+```
+
+The offsets are Unicode character indices relative to the source document,
+with an exclusive end and a start that can be zero. If one index is absent,
+the example leaves both offsets unset so Retrivellum can report them as
+missing. Set the node's source relationship before mapping it if
+`ref_doc_id` is absent; substituting the chunk ID would hide missing provenance.
+The example emits a single JSONL line that can be normalized using the import
+command below.
+
 ## 2. JSONL Trace Import (Non-Python / Custom Services)
 
 Any service (Node, Go, Rust, Python) can emit JSONL traces and import them via CLI:
