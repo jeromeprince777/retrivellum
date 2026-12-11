@@ -37,3 +37,20 @@ def test_cli_version_flag() -> None:
     result = runner.invoke(app, ["--version"])
     assert result.exit_code == 0
     assert "retrivellum 0.1.0" in result.stdout
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("shell", "registration"),
+    [
+        ("bash", "complete -o default -F _retrivellum_completion retrivellum"),
+        ("pwsh", "Register-ArgumentCompleter -Native -CommandName retrivellum"),
+    ],
+)
+def test_show_shell_completion(
+    monkeypatch: pytest.MonkeyPatch, shell: str, registration: str
+) -> None:
+    monkeypatch.setattr("shellingham.detect_shell", lambda: (shell, shell))
+    result = CliRunner().invoke(app, ["--show-completion"], prog_name="retrivellum")
+    assert result.exit_code == 0, result.output
+    assert registration in result.stdout

@@ -44,7 +44,6 @@ app = typer.Typer(
     name="retrivellum",
     help="Every retrieval change. Explained. RAG regression testing and evidence-alignment CLI.",
     no_args_is_help=True,
-    add_completion=False,
 )
 dataset_app = typer.Typer(help="Validate and inspect evaluation datasets.", no_args_is_help=True)
 app.add_typer(dataset_app, name="dataset")

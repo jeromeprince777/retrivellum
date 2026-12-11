@@ -142,6 +142,13 @@ docker run --rm retrivellum:0.1.0 --version
 
 See [docs/getting-started.md](docs/getting-started.md) for full setup options.
 
+### Shell completion
+
+In Bash, Zsh, or Fish, run `retrivellum --install-completion`, then restart your shell.
+In PowerShell, run `retrivellum --show-completion` and add the printed block to your
+PowerShell profile (`$PROFILE`) if you want completion in new sessions. Typer’s built-in
+PowerShell installer also changes the current user's execution policy.
+
 ---
 
 ## Quick Start
